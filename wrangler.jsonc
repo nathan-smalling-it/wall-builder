@@ -14,7 +14,7 @@
     {
       "binding": "DB",
       "database_name": "wall-builder-db",
-      "database_id": "REPLACE_WITH_DATABASE_ID",
+      "database_id": "cb3a0f0f-8261-4484-8008-0b65e28789d4",
       "migrations_dir": "migrations"
     }
   ],
