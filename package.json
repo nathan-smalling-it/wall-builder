@@ -1,0 +1,36 @@
+{
+  "name": "wall-builder",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "npm run build && vite preview",
+    "deploy": "npm run build && wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/framing-engine && tsc -p src/worker && tsc -p src/client",
+    "db:migrate:local": "wrangler d1 migrations apply wall-builder-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply wall-builder-db --remote"
+  },
+  "dependencies": {
+    "framing-engine": "*",
+    "hono": "^5.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.2",
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "@types/react": "^19.3.1",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.173.1"
+  }
+}
