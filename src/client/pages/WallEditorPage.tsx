@@ -7,6 +7,7 @@ import { ApiError } from "../api/types.js";
 import type { FramingMemberJson, LayoutJson, Opening, ValidationIssue, Wall } from "../api/types.js";
 import { WallDiagram } from "../components/wall-diagram/WallDiagram.js";
 import { OpeningForm } from "../components/OpeningForm.js";
+import { MaterialsListPanel } from "../components/MaterialsListPanel.js";
 
 function openingToEngineInput(o: Opening): OpeningInput {
   return {
@@ -17,8 +18,17 @@ function openingToEngineInput(o: Opening): OpeningInput {
     roughHeightIn16: toSixteenths(o.roughHeightIn),
     sillHeightIn16: o.sillHeightIn != null ? toSixteenths(o.sillHeightIn) : undefined,
     label: o.label ?? undefined,
+    hasStructuralHeader: o.hasStructuralHeader,
   };
 }
+
+const RAW_STUD_LENGTH_PRESETS = [
+  { valueIn: 92.625, label: "8' precut (92-5/8\")" },
+  { valueIn: 96, label: "8' raw stock" },
+  { valueIn: 104.625, label: "9' precut" },
+  { valueIn: 116.625, label: "10' precut" },
+  { valueIn: 144, label: "12' raw stock" },
+];
 
 export function WallEditorPage() {
   const { wallId } = useParams<{ wallId: string }>();
@@ -27,7 +37,15 @@ export function WallEditorPage() {
   const [serverLayout, setServerLayout] = useState<LayoutJson | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [draft, setDraft] = useState<{ name: string; lengthIn: number; heightIn: number; studSize: StudSize; ocSpacingIn: OcSpacing; topPlateMode: TopPlateMode } | null>(null);
+  const [draft, setDraft] = useState<{
+    name: string;
+    lengthIn: number;
+    heightIn: number;
+    studSize: StudSize;
+    ocSpacingIn: OcSpacing;
+    topPlateMode: TopPlateMode;
+    rawStudLengthIn: number;
+  } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -46,6 +64,7 @@ export function WallEditorPage() {
           studSize: res.wall.studSize,
           ocSpacingIn: res.wall.ocSpacingIn,
           topPlateMode: res.wall.topPlateMode,
+          rawStudLengthIn: res.wall.rawStudLengthIn,
         });
       })
       .catch(() => setLoadError("Could not load this wall."));
@@ -69,6 +88,7 @@ export function WallEditorPage() {
         y0In: fromSixteenths(m.y0In16),
         y1In: fromSixteenths(m.y1In16),
         openingId: m.openingId,
+        headerInfo: m.headerInfo,
       }));
       return { members, warnings: layout.warnings as ValidationIssue[], errors: undefined as ValidationIssue[] | undefined };
     } catch (err) {
@@ -175,6 +195,22 @@ export function WallEditorPage() {
                 <option value="single">Single</option>
               </select>
             </label>
+            <label>
+              Raw stud length (in)
+              <input
+                type="number"
+                min={24}
+                step={0.0625}
+                list="raw-stud-length-presets"
+                value={draft.rawStudLengthIn}
+                onChange={(e) => setDraft({ ...draft, rawStudLengthIn: Number(e.target.value) })}
+              />
+              <datalist id="raw-stud-length-presets">
+                {RAW_STUD_LENGTH_PRESETS.map((preset) => (
+                  <option key={preset.valueIn} value={preset.valueIn} label={preset.label} />
+                ))}
+              </datalist>
+            </label>
 
             {live?.errors && (
               <ul className="form-error">
@@ -209,6 +245,8 @@ export function WallEditorPage() {
           )}
         </div>
       </div>
+
+      {diagramLayout && <MaterialsListPanel wall={{ ...wall, ...draft }} members={diagramLayout.members} />}
     </div>
   );
 }

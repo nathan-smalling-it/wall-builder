@@ -21,6 +21,7 @@ interface NewOpeningBody {
   roughHeightIn?: number;
   sillHeightIn?: number;
   label?: string;
+  hasStructuralHeader?: boolean;
 }
 
 openings.post("/walls/:wallId/openings", async (c) => {
@@ -45,6 +46,7 @@ openings.post("/walls/:wallId/openings", async (c) => {
     roughHeightIn16: toSixteenths(body.roughHeightIn),
     sillHeightIn16: kind === "window" ? toSixteenths(body.sillHeightIn!) : undefined,
     label: body.label?.trim() || undefined,
+    hasStructuralHeader: body.hasStructuralHeader ?? true,
   };
 
   const existingOpenings = (await listOpeningsByWall(c.env.DB, owned.wall.id)).map(openingRowToInput);
@@ -66,6 +68,7 @@ openings.post("/walls/:wallId/openings", async (c) => {
     roughHeightIn16: newOpening.roughHeightIn16,
     sillHeightIn16: newOpening.sillHeightIn16 ?? null,
     label: newOpening.label ?? null,
+    hasStructuralHeader: newOpening.hasStructuralHeader,
   });
 
   const savedOpening = await getOpeningById(c.env.DB, newOpening.id);
@@ -80,6 +83,7 @@ interface OpeningPatchBody {
   roughHeightIn?: number;
   sillHeightIn?: number | null;
   label?: string | null;
+  hasStructuralHeader?: boolean;
 }
 
 openings.patch("/openings/:openingId", async (c) => {
@@ -98,6 +102,7 @@ openings.patch("/openings/:openingId", async (c) => {
     sillHeightIn16:
       body.sillHeightIn !== undefined ? (body.sillHeightIn === null ? undefined : toSixteenths(body.sillHeightIn)) : current.sillHeightIn16,
     label: body.label !== undefined ? body.label?.trim() || undefined : current.label,
+    hasStructuralHeader: body.hasStructuralHeader !== undefined ? body.hasStructuralHeader : current.hasStructuralHeader,
   };
 
   const wallInput = wallRowToInput(owned.wall);
@@ -116,6 +121,7 @@ openings.patch("/openings/:openingId", async (c) => {
     roughHeightIn16: merged.roughHeightIn16,
     sillHeightIn16: merged.sillHeightIn16 ?? null,
     label: merged.label ?? null,
+    hasStructuralHeader: merged.hasStructuralHeader,
   };
   await updateOpening(c.env.DB, owned.opening.id, patch);
 

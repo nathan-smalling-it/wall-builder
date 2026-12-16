@@ -221,6 +221,57 @@ describe("computeWallLayout — stud size is elevation-neutral", () => {
   });
 });
 
+describe("computeWallLayout — no structural header", () => {
+  it("emits a flat non-structural header with cripples when there's room above the opening", () => {
+    const layout = computeWallLayout(wall({ heightIn16: toSixteenths(96) }), [door({ hasStructuralHeader: false })]);
+    const headers = layout.members.filter((m) => m.type === "header");
+    expect(headers).toHaveLength(1);
+    expect(headers[0]!.headerInfo).toEqual({ nominalLabel: "2x4 flat (non-structural)", structural: false, requiresEngineering: false });
+    expect(countByType(layout.members, "cripple_stud_above")).toBeGreaterThan(0);
+  });
+
+  it("sizes the flat header's depth from the wall's stud size, not the span table", () => {
+    const layout4 = computeWallLayout(wall({ studSize: "2x4", heightIn16: toSixteenths(96) }), [door({ hasStructuralHeader: false })]);
+    const layout6 = computeWallLayout(wall({ studSize: "2x6", heightIn16: toSixteenths(96) }), [door({ hasStructuralHeader: false })]);
+    const header4 = layout4.members.find((m) => m.type === "header")!;
+    const header6 = layout6.members.find((m) => m.type === "header")!;
+    expect(header4.y1In16 - header4.y0In16).toBe(toSixteenths(3.5));
+    expect(header6.y1In16 - header6.y0In16).toBe(toSixteenths(5.5));
+  });
+
+  it("skips the header entirely when the opening is already flush with the top plate", () => {
+    // Wall height 96", double top plate (3" thick) -> studTop at 93" (1.5" bottom plate + 91.5" stud height).
+    // A door rough height of 91.5" leaves zero room above for any header, flat or otherwise.
+    const layout = computeWallLayout(wall({ heightIn16: toSixteenths(96) }), [
+      door({ hasStructuralHeader: false, roughHeightIn16: toSixteenths(91.5) }),
+    ]);
+    expect(countByType(layout.members, "header")).toBe(0);
+    expect(countByType(layout.members, "cripple_stud_above")).toBe(0);
+    const jacks = layout.members.filter((m) => m.type === "jack_stud");
+    expect(jacks.every((j) => j.y1In16 === layout.members.find((m) => m.type === "top_plate")!.y0In16)).toBe(true);
+  });
+
+  it("never emits an engineered_header_required warning for a non-structural opening", () => {
+    const layout = computeWallLayout(wall({ lengthIn16: toSixteenths(240), heightIn16: toSixteenths(120) }), [
+      door({ hasStructuralHeader: false, positionIn16: toSixteenths(12), roughWidthIn16: toSixteenths(120) }),
+    ]);
+    expect(layout.warnings.some((w) => w.code === "engineered_header_required")).toBe(false);
+  });
+
+  it("still throws opening_too_tall when even a zero-height header wouldn't fit", () => {
+    expect(() =>
+      computeWallLayout(wall({ heightIn16: toSixteenths(80) }), [door({ hasStructuralHeader: false, roughHeightIn16: toSixteenths(82) })]),
+    ).toThrow(FramingValidationError);
+  });
+
+  it("applies the same flat-header/flush rules to windows", () => {
+    const layout = computeWallLayout(wall({ heightIn16: toSixteenths(96) }), [window_({ hasStructuralHeader: false })]);
+    const headers = layout.members.filter((m) => m.type === "header");
+    expect(headers).toHaveLength(1);
+    expect(headers[0]!.headerInfo?.structural).toBe(false);
+  });
+});
+
 describe("computeWallLayout — golden snapshots", () => {
   it("matches the expected full member layout for a plain 96\" wall at 16\" OC", () => {
     const layout = computeWallLayout(wall({ lengthIn16: toSixteenths(96), ocSpacingIn: 16 }), []);

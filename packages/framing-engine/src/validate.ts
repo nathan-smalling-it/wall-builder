@@ -94,8 +94,9 @@ export function validateOpenings(wall: WallInput, openings: OpeningInput[]): Val
       continue;
     }
 
-    const header = sizeHeader(opening.roughWidthIn16 + STUD_THICKNESS_IN16 * 2);
-    if (header.requiresEngineering) {
+    const structural = opening.hasStructuralHeader ?? true;
+    const header = structural ? sizeHeader(opening.roughWidthIn16 + STUD_THICKNESS_IN16 * 2) : undefined;
+    if (header?.requiresEngineering) {
       warnings.push({
         field,
         code: "engineered_header_required",
@@ -103,9 +104,14 @@ export function validateOpenings(wall: WallInput, openings: OpeningInput[]): Val
       });
     }
 
+    // A structural header must have room for its engineered size; a non-structural header
+    // is simply skipped if it doesn't fit (the top plate acts as the header), so only the
+    // opening's own rough height needs to fit under the top plate in that case.
+    const minHeaderBottomClearance = structural ? (header?.heightIn16 ?? 0) : 0;
+
     if (opening.kind === "door") {
       const headerBottom = PLATE_THICKNESS_IN16 + opening.roughHeightIn16;
-      if (headerBottom + header.heightIn16 > topBottomIn16) {
+      if (headerBottom + minHeaderBottomClearance > topBottomIn16) {
         errors.push({
           field,
           code: "opening_too_tall",
@@ -123,7 +129,7 @@ export function validateOpenings(wall: WallInput, openings: OpeningInput[]): Val
         continue;
       }
       const headerBottom = sillHeight + PLATE_THICKNESS_IN16 + opening.roughHeightIn16;
-      if (headerBottom + header.heightIn16 > topBottomIn16) {
+      if (headerBottom + minHeaderBottomClearance > topBottomIn16) {
         errors.push({
           field,
           code: "opening_too_tall",

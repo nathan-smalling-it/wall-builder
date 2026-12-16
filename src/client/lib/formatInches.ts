@@ -1,5 +1,6 @@
-import { formatInches16, toSixteenths } from "framing-engine";
+import { formatInches16ForDisplay, toSixteenths } from "framing-engine";
+import type { UnitDisplayMode } from "framing-engine";
 
-export function formatInchesDisplay(decimalInches: number): string {
-  return formatInches16(toSixteenths(decimalInches));
+export function formatInchesDisplay(decimalInches: number, mode: UnitDisplayMode): string {
+  return formatInches16ForDisplay(toSixteenths(decimalInches), mode);
 }

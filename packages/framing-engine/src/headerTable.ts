@@ -1,4 +1,6 @@
+import { STUD_NOMINAL_DEPTH_IN16 } from "./constants.js";
 import { toSixteenths } from "./units.js";
+import type { StudSize } from "./types.js";
 
 /**
  * Simplified, non-structural rule-of-thumb header sizing by span.
@@ -16,6 +18,7 @@ export interface HeaderSizing {
   nominalLabel: string;
   heightIn16: number;
   requiresEngineering: boolean;
+  structural: boolean;
 }
 
 export function sizeHeader(spanIn16: number): HeaderSizing {
@@ -26,6 +29,7 @@ export function sizeHeader(spanIn16: number): HeaderSizing {
         nominalLabel: spec.nominalLabel,
         heightIn16: toSixteenths(spec.heightIn),
         requiresEngineering: false,
+        structural: true,
       };
     }
   }
@@ -34,5 +38,20 @@ export function sizeHeader(spanIn16: number): HeaderSizing {
     nominalLabel: `engineered header required (span > ${largest.maxSpanIn}")`,
     heightIn16: toSixteenths(largest.heightIn),
     requiresEngineering: true,
+    structural: true,
+  };
+}
+
+/**
+ * A flat, non-structural header for non-load-bearing openings: the wall's own stud
+ * stock turned so its nominal width (3.5"/2x4, 5.5"/2x6) spans vertically instead of
+ * sizing a header from the engineered span table.
+ */
+export function flatHeaderSizing(studSize: StudSize): HeaderSizing {
+  return {
+    nominalLabel: `${studSize} flat (non-structural)`,
+    heightIn16: STUD_NOMINAL_DEPTH_IN16[studSize],
+    requiresEngineering: false,
+    structural: false,
   };
 }

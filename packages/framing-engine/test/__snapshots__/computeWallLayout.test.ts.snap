@@ -122,6 +122,11 @@ exports[`computeWallLayout — golden snapshots > matches the expected full memb
     "y1In16": 1336,
   },
   {
+    "headerInfo": {
+      "nominalLabel": "2x6",
+      "requiresEngineering": false,
+      "structural": true,
+    },
     "openingId": "d1",
     "type": "header",
     "x0In16": 168,
@@ -200,6 +205,11 @@ exports[`computeWallLayout — golden snapshots > matches the expected full memb
     "y1In16": 504,
   },
   {
+    "headerInfo": {
+      "nominalLabel": "2x6",
+      "requiresEngineering": false,
+      "structural": true,
+    },
     "openingId": "w1",
     "type": "header",
     "x0In16": 1512,

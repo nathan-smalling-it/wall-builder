@@ -1,5 +1,5 @@
 import { PLATE_THICKNESS_IN16, STUD_THICKNESS_IN16, SIDE_FRAMING_THICKNESS_IN16, NARROW_BAY_WARNING_FRACTION } from "./constants.js";
-import { sizeHeader } from "./headerTable.js";
+import { flatHeaderSizing, sizeHeader } from "./headerTable.js";
 import { formatInches16 } from "./units.js";
 import { topPlateThicknessIn16, validateOpenings, validateWall } from "./validate.js";
 import {
@@ -88,12 +88,16 @@ export function computeWallLayout(wall: WallInput, openings: OpeningInput[]): Wa
   for (const opening of sortedOpenings) {
     const jackLeftX0 = opening.positionIn16 - STUD_THICKNESS_IN16;
     const jackRightX1 = opening.positionIn16 + opening.roughWidthIn16 + STUD_THICKNESS_IN16;
-    const header = sizeHeader(opening.roughWidthIn16 + STUD_THICKNESS_IN16 * 2);
+    const structural = opening.hasStructuralHeader ?? true;
+    const headerSizing = structural ? sizeHeader(opening.roughWidthIn16 + STUD_THICKNESS_IN16 * 2) : flatHeaderSizing(wall.studSize);
     const headerBottom =
       opening.kind === "door"
         ? PLATE_THICKNESS_IN16 + opening.roughHeightIn16
         : (opening.sillHeightIn16 ?? 0) + PLATE_THICKNESS_IN16 + opening.roughHeightIn16;
-    const headerTop = headerBottom + header.heightIn16;
+    const headerTop = headerBottom + headerSizing.heightIn16;
+    // A non-structural header is only emitted if it actually fits under the top plate —
+    // when the opening is already flush with the top plate, the top plate itself is "the header".
+    const emitHeader = structural || headerTop <= studTopIn16;
 
     // King studs — full wall height, outside the jacks.
     members.push(
@@ -101,19 +105,30 @@ export function computeWallLayout(wall: WallInput, openings: OpeningInput[]): Wa
       { type: "king_stud", x0In16: jackRightX1, x1In16: jackRightX1 + STUD_THICKNESS_IN16, y0In16: studBottomIn16, y1In16: studTopIn16, openingId: opening.id },
     );
 
-    // Jack/trimmer studs — bottom plate to underside of header.
+    // Jack/trimmer studs — bottom plate to underside of header (or straight to the top plate when the header is skipped).
+    const jackTop = emitHeader ? headerBottom : studTopIn16;
     members.push(
-      { type: "jack_stud", x0In16: jackLeftX0, x1In16: opening.positionIn16, y0In16: studBottomIn16, y1In16: headerBottom, openingId: opening.id },
-      { type: "jack_stud", x0In16: opening.positionIn16 + opening.roughWidthIn16, x1In16: jackRightX1, y0In16: studBottomIn16, y1In16: headerBottom, openingId: opening.id },
+      { type: "jack_stud", x0In16: jackLeftX0, x1In16: opening.positionIn16, y0In16: studBottomIn16, y1In16: jackTop, openingId: opening.id },
+      { type: "jack_stud", x0In16: opening.positionIn16 + opening.roughWidthIn16, x1In16: jackRightX1, y0In16: studBottomIn16, y1In16: jackTop, openingId: opening.id },
     );
 
-    // Header — spans jack-to-jack.
-    members.push({ type: "header", x0In16: jackLeftX0, x1In16: jackRightX1, y0In16: headerBottom, y1In16: headerTop, openingId: opening.id });
+    if (emitHeader) {
+      // Header — spans jack-to-jack.
+      members.push({
+        type: "header",
+        x0In16: jackLeftX0,
+        x1In16: jackRightX1,
+        y0In16: headerBottom,
+        y1In16: headerTop,
+        openingId: opening.id,
+        headerInfo: { nominalLabel: headerSizing.nominalLabel, structural: headerSizing.structural, requiresEngineering: headerSizing.requiresEngineering },
+      });
 
-    // Cripples above the header, up to the top plate — strictly within the rough opening, not over the jacks.
-    for (const [x0, x1] of crippleXSpansWithin(opening.positionIn16, opening.positionIn16 + opening.roughWidthIn16, wall.lengthIn16, wall.ocSpacingIn)) {
-      if (headerTop < studTopIn16) {
-        members.push({ type: "cripple_stud_above", x0In16: x0, x1In16: x1, y0In16: headerTop, y1In16: studTopIn16, openingId: opening.id });
+      // Cripples above the header, up to the top plate — strictly within the rough opening, not over the jacks.
+      for (const [x0, x1] of crippleXSpansWithin(opening.positionIn16, opening.positionIn16 + opening.roughWidthIn16, wall.lengthIn16, wall.ocSpacingIn)) {
+        if (headerTop < studTopIn16) {
+          members.push({ type: "cripple_stud_above", x0In16: x0, x1In16: x1, y0In16: headerTop, y1In16: studTopIn16, openingId: opening.id });
+        }
       }
     }
 

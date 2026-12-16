@@ -30,6 +30,8 @@ export interface OpeningInput {
   /** Distance from the floor line (y=0, bottom of bottom plate) to the bottom of the rough opening. Windows only. */
   sillHeightIn16?: Inches16;
   label?: string;
+  /** Defaults to true. When false, skips span-table header sizing (see flatHeaderSizing in headerTable.ts). */
+  hasStructuralHeader?: boolean;
 }
 
 export type OpeningLayout = OpeningInput;
@@ -45,6 +47,12 @@ export type MemberType =
   | "cripple_stud_below"
   | "sill_plate";
 
+export interface HeaderInfo {
+  nominalLabel: string;
+  structural: boolean;
+  requiresEngineering: boolean;
+}
+
 export interface FramingMember {
   type: MemberType;
   x0In16: Inches16;
@@ -52,6 +60,8 @@ export interface FramingMember {
   y0In16: Inches16;
   y1In16: Inches16;
   openingId?: string;
+  /** Only set on members of type "header". */
+  headerInfo?: HeaderInfo;
 }
 
 export interface ValidationIssue {

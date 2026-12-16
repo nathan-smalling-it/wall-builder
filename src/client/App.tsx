@@ -4,6 +4,9 @@ import { LoginPage } from "./pages/LoginPage.js";
 import { ProjectsPage } from "./pages/ProjectsPage.js";
 import { ProjectPage } from "./pages/ProjectPage.js";
 import { WallEditorPage } from "./pages/WallEditorPage.js";
+import { ThemeToggle } from "./components/ThemeToggle.js";
+import { UnitToggle } from "./components/UnitToggle.js";
+import { MeasurementsToggle } from "./components/MeasurementsToggle.js";
 import type { ReactNode } from "react";
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -19,10 +22,21 @@ function Root() {
   return <Navigate to={user ? "/projects" : "/login"} replace />;
 }
 
+function SiteHeader() {
+  return (
+    <div className="site-header">
+      <ThemeToggle />
+      <UnitToggle />
+      <MeasurementsToggle />
+    </div>
+  );
+}
+
 export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <SiteHeader />
         <Routes>
           <Route path="/" element={<Root />} />
           <Route path="/login" element={<LoginPage />} />

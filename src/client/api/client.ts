@@ -35,7 +35,7 @@ export const api = {
   listWalls: (projectId: string) => request<WallWithLayout[]>(`/projects/${projectId}/walls`),
   createWall: (
     projectId: string,
-    input: { name: string; lengthIn: number; heightIn: number; studSize: string; ocSpacingIn: number; topPlateMode: string },
+    input: { name: string; lengthIn: number; heightIn: number; studSize: string; ocSpacingIn: number; topPlateMode: string; rawStudLengthIn?: number },
   ) => request<WallWithLayout>(`/projects/${projectId}/walls`, { method: "POST", body: JSON.stringify(input) }),
   getWall: (wallId: string) => request<WallWithLayout>(`/walls/${wallId}`),
   updateWall: (wallId: string, patch: Record<string, unknown>) => request<WallWithLayout>(`/walls/${wallId}`, { method: "PATCH", body: JSON.stringify(patch) }),
@@ -43,7 +43,15 @@ export const api = {
 
   createOpening: (
     wallId: string,
-    input: { kind: string; positionIn: number; roughWidthIn: number; roughHeightIn: number; sillHeightIn?: number; label?: string },
+    input: {
+      kind: string;
+      positionIn: number;
+      roughWidthIn: number;
+      roughHeightIn: number;
+      sillHeightIn?: number;
+      label?: string;
+      hasStructuralHeader?: boolean;
+    },
   ) => request<{ opening: Opening; layout: WallWithLayout["layout"] }>(`/walls/${wallId}/openings`, { method: "POST", body: JSON.stringify(input) }),
   updateOpening: (openingId: string, patch: Record<string, unknown>) =>
     request<{ opening: Opening; layout: WallWithLayout["layout"] }>(`/openings/${openingId}`, { method: "PATCH", body: JSON.stringify(patch) }),

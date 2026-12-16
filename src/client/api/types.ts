@@ -33,6 +33,7 @@ export interface Wall {
   studSize: StudSize;
   ocSpacingIn: OcSpacing;
   topPlateMode: TopPlateMode;
+  rawStudLengthIn: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -47,6 +48,7 @@ export interface Opening {
   sillHeightIn: number | null;
   label: string | null;
   sortOrder: number;
+  hasStructuralHeader: boolean;
 }
 
 export type MemberType =
@@ -60,6 +62,12 @@ export type MemberType =
   | "cripple_stud_below"
   | "sill_plate";
 
+export interface HeaderInfo {
+  nominalLabel: string;
+  structural: boolean;
+  requiresEngineering: boolean;
+}
+
 export interface FramingMemberJson {
   type: MemberType;
   x0In: number;
@@ -67,6 +75,7 @@ export interface FramingMemberJson {
   y0In: number;
   y1In: number;
   openingId?: string;
+  headerInfo?: HeaderInfo;
 }
 
 export interface ValidationIssue {

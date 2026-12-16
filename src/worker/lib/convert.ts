@@ -21,6 +21,7 @@ export function openingRowToInput(row: OpeningRow): OpeningInput {
     roughHeightIn16: row.rough_height_16ths,
     sillHeightIn16: row.sill_height_16ths ?? undefined,
     label: row.label ?? undefined,
+    hasStructuralHeader: row.has_structural_header === 1,
   };
 }
 
@@ -48,6 +49,7 @@ export function wallToJson(row: WallRow) {
     studSize: row.stud_size,
     ocSpacingIn: row.oc_spacing_in,
     topPlateMode: row.top_plate_mode,
+    rawStudLengthIn: fromSixteenths(row.raw_stud_length_16ths),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -64,6 +66,7 @@ export function openingToJson(row: OpeningRow) {
     sillHeightIn: row.sill_height_16ths != null ? fromSixteenths(row.sill_height_16ths) : null,
     label: row.label,
     sortOrder: row.sort_order,
+    hasStructuralHeader: row.has_structural_header === 1,
   };
 }
 
@@ -76,6 +79,7 @@ export function layoutToJson(layout: WallLayout) {
       y0In: fromSixteenths(m.y0In16),
       y1In: fromSixteenths(m.y1In16),
       openingId: m.openingId,
+      headerInfo: m.headerInfo,
     })),
     warnings: layout.warnings,
   };

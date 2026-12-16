@@ -33,6 +33,7 @@ export interface WallRow {
   stud_size: string;
   oc_spacing_in: number;
   top_plate_mode: string;
+  raw_stud_length_16ths: number;
   created_at: string;
   updated_at: string;
 }
@@ -47,6 +48,7 @@ export interface OpeningRow {
   sill_height_16ths: number | null;
   sort_order: number;
   label: string | null;
+  has_structural_header: number;
 }
 
 // --- users ---
@@ -123,16 +125,28 @@ export interface NewWall {
   studSize: string;
   ocSpacingIn: number;
   topPlateMode: string;
+  rawStudLengthIn16: number;
   sortOrder?: number;
 }
 
 export async function createWall(db: D1Database, wall: NewWall): Promise<void> {
   await db
     .prepare(
-      `INSERT INTO walls (id, project_id, name, sort_order, length_in_16ths, height_in_16ths, stud_size, oc_spacing_in, top_plate_mode)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO walls (id, project_id, name, sort_order, length_in_16ths, height_in_16ths, stud_size, oc_spacing_in, top_plate_mode, raw_stud_length_16ths)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .bind(wall.id, wall.projectId, wall.name, wall.sortOrder ?? 0, wall.lengthIn16, wall.heightIn16, wall.studSize, wall.ocSpacingIn, wall.topPlateMode)
+    .bind(
+      wall.id,
+      wall.projectId,
+      wall.name,
+      wall.sortOrder ?? 0,
+      wall.lengthIn16,
+      wall.heightIn16,
+      wall.studSize,
+      wall.ocSpacingIn,
+      wall.topPlateMode,
+      wall.rawStudLengthIn16,
+    )
     .run();
 }
 
@@ -155,6 +169,7 @@ export interface WallPatch {
   studSize?: string;
   ocSpacingIn?: number;
   topPlateMode?: string;
+  rawStudLengthIn16?: number;
   sortOrder?: number;
 }
 
@@ -165,6 +180,7 @@ const WALL_PATCH_COLUMNS: Record<keyof WallPatch, string> = {
   studSize: "stud_size",
   ocSpacingIn: "oc_spacing_in",
   topPlateMode: "top_plate_mode",
+  rawStudLengthIn16: "raw_stud_length_16ths",
   sortOrder: "sort_order",
 };
 
@@ -201,13 +217,14 @@ export interface NewOpening {
   sillHeightIn16?: number | null;
   sortOrder?: number;
   label?: string | null;
+  hasStructuralHeader?: boolean;
 }
 
 export async function createOpening(db: D1Database, opening: NewOpening): Promise<void> {
   await db
     .prepare(
-      `INSERT INTO openings (id, wall_id, kind, position_in_16ths, rough_width_16ths, rough_height_16ths, sill_height_16ths, sort_order, label)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO openings (id, wall_id, kind, position_in_16ths, rough_width_16ths, rough_height_16ths, sill_height_16ths, sort_order, label, has_structural_header)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       opening.id,
@@ -219,6 +236,7 @@ export async function createOpening(db: D1Database, opening: NewOpening): Promis
       opening.sillHeightIn16 ?? null,
       opening.sortOrder ?? 0,
       opening.label ?? null,
+      (opening.hasStructuralHeader ?? true) ? 1 : 0,
     )
     .run();
 }
@@ -242,6 +260,7 @@ export interface OpeningPatch {
   sillHeightIn16?: number | null;
   label?: string | null;
   sortOrder?: number;
+  hasStructuralHeader?: boolean;
 }
 
 const OPENING_PATCH_COLUMNS: Record<keyof OpeningPatch, string> = {
@@ -251,6 +270,7 @@ const OPENING_PATCH_COLUMNS: Record<keyof OpeningPatch, string> = {
   sillHeightIn16: "sill_height_16ths",
   label: "label",
   sortOrder: "sort_order",
+  hasStructuralHeader: "has_structural_header",
 };
 
 export async function updateOpening(db: D1Database, id: string, patch: OpeningPatch): Promise<void> {
@@ -259,6 +279,11 @@ export async function updateOpening(db: D1Database, id: string, patch: OpeningPa
   for (const key of Object.keys(patch) as Array<keyof OpeningPatch>) {
     if (!(key in patch)) continue;
     const value = patch[key];
+    if (key === "hasStructuralHeader") {
+      sets.push(`${OPENING_PATCH_COLUMNS[key]} = ?`);
+      values.push(value ? 1 : 0);
+      continue;
+    }
     sets.push(`${OPENING_PATCH_COLUMNS[key]} = ?`);
     values.push(value === undefined ? null : value);
   }

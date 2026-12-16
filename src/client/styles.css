@@ -1,12 +1,33 @@
-:root {
-  color-scheme: light dark;
+:root,
+[data-theme="light"] {
+  color-scheme: light;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-bg: #fafafa;
+  --color-text: #1a1a1a;
+  --color-border: #ccc;
+  --color-border-subtle: #eee;
+  --color-muted: #777;
+  --color-subtitle: #666;
+  --color-button-bg: #2e7d32;
+  --color-link: #1565c0;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0f1420;
+  --color-text: #eaeaea;
+  --color-border: #3a4a66;
+  --color-border-subtle: #22293a;
+  --color-muted: #999;
+  --color-subtitle: #aaa;
+  --color-button-bg: #43a047;
+  --color-link: #64b5f6;
 }
 
 body {
   margin: 0;
-  background: light-dark(#fafafa, #121212);
-  color: light-dark(#1a1a1a, #eaeaea);
+  background: var(--color-bg);
+  color: var(--color-text);
 }
 
 .page {
@@ -36,13 +57,13 @@ body {
   gap: 0.75rem;
   width: 320px;
   padding: 2rem;
-  border: 1px solid light-dark(#ddd, #333);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
 }
 
 .subtitle {
   margin-top: -0.5rem;
-  color: light-dark(#666, #aaa);
+  color: var(--color-subtitle);
 }
 
 label {
@@ -52,27 +73,50 @@ label {
   font-size: 0.9rem;
 }
 
+.checkbox-label {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.checkbox-label input {
+  width: auto;
+}
+
 input,
 select,
 button {
   font: inherit;
   padding: 0.4rem 0.6rem;
   border-radius: 4px;
-  border: 1px solid light-dark(#ccc, #444);
+  border: 1px solid var(--color-border);
 }
 
 button {
   cursor: pointer;
-  background: light-dark(#2e7d32, #43a047);
+  background: var(--color-button-bg);
   color: white;
   border: none;
 }
 
 button.link-button {
   background: none;
-  color: light-dark(#1565c0, #64b5f6);
+  color: var(--color-link);
   padding: 0;
   text-decoration: underline;
+}
+
+button.toggle-button {
+  background: none;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.site-header {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  padding: 0.75rem 1.5rem 0;
 }
 
 .form-error {
@@ -101,7 +145,7 @@ button.link-button {
 }
 
 .muted {
-  color: light-dark(#777, #999);
+  color: var(--color-muted);
 }
 
 .project-list,
@@ -115,7 +159,7 @@ button.link-button {
 .wall-list li,
 .opening-list li {
   padding: 0.5rem 0;
-  border-bottom: 1px solid light-dark(#eee, #2a2a2a);
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .wall-editor-layout {
@@ -133,7 +177,7 @@ button.link-button {
 
 .wall-diagram-disclaimer {
   font-size: 0.8rem;
-  color: light-dark(#777, #999);
+  color: var(--color-muted);
   border-left: 3px solid #ef6c00;
   padding-left: 0.6rem;
 }
@@ -168,11 +212,43 @@ button.link-button {
 
 .zoom-pan-viewport {
   overflow: hidden;
-  border: 1px solid light-dark(#ddd, #333);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
   touch-action: none;
   cursor: grab;
 }
 
 .zoom-pan-content {
   transform-origin: 0 0;
+}
+
+.member-measurement,
+.dimension-label {
+  fill: var(--color-text);
+}
+
+.materials-list {
+  margin-top: 2rem;
+}
+
+.materials-list-section {
+  margin-bottom: 1.5rem;
+}
+
+.materials-list table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 700px;
+  font-size: 0.9rem;
+}
+
+.materials-list th,
+.materials-list td {
+  text-align: left;
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.materials-list .exceeds-raw-length {
+  color: #ef6c00;
 }

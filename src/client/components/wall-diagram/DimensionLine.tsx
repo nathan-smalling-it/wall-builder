@@ -25,7 +25,7 @@ export function DimensionLine({ x1, y1, x2, y2, label }: { x1: number; y1: numbe
         textAnchor="middle"
         dominantBaseline={isHorizontal ? "auto" : "middle"}
         fontSize={3}
-        fill="#424242"
+        className="dimension-label"
         transform={isHorizontal ? undefined : `rotate(-90 ${midX} ${midY})`}
         dy={isHorizontal ? -0.8 : -0.8}
       >
