@@ -94,10 +94,14 @@ export function computeWallLayout(wall: WallInput, openings: OpeningInput[]): Wa
       opening.kind === "door"
         ? PLATE_THICKNESS_IN16 + opening.roughHeightIn16
         : (opening.sillHeightIn16 ?? 0) + PLATE_THICKNESS_IN16 + opening.roughHeightIn16;
-    const headerTop = headerBottom + headerSizing.heightIn16;
-    // A non-structural header is only emitted if it actually fits under the top plate —
-    // when the opening is already flush with the top plate, the top plate itself is "the header".
-    const emitHeader = structural || headerTop <= studTopIn16;
+    // A structural header is always validated to fully fit (see validate.ts). A non-structural
+    // header shrinks to whatever room remains above the rough opening, rather than being skipped
+    // outright — the jack/trimmer studs always stop at the top of the rough opening (headerBottom),
+    // never extending past it, regardless of whether a header fits at full nominal size.
+    const availableGapIn16 = studTopIn16 - headerBottom;
+    const headerHeightIn16 = structural ? headerSizing.heightIn16 : Math.min(headerSizing.heightIn16, availableGapIn16);
+    const emitHeader = headerHeightIn16 > 0;
+    const headerTop = headerBottom + headerHeightIn16;
 
     // King studs — full wall height, outside the jacks.
     members.push(
@@ -105,11 +109,11 @@ export function computeWallLayout(wall: WallInput, openings: OpeningInput[]): Wa
       { type: "king_stud", x0In16: jackRightX1, x1In16: jackRightX1 + STUD_THICKNESS_IN16, y0In16: studBottomIn16, y1In16: studTopIn16, openingId: opening.id },
     );
 
-    // Jack/trimmer studs — bottom plate to underside of header (or straight to the top plate when the header is skipped).
-    const jackTop = emitHeader ? headerBottom : studTopIn16;
+    // Jack/trimmer studs — bottom plate to underside of header. Jacks support the header (or the
+    // space a header would occupy) and never extend past the top of the rough opening.
     members.push(
-      { type: "jack_stud", x0In16: jackLeftX0, x1In16: opening.positionIn16, y0In16: studBottomIn16, y1In16: jackTop, openingId: opening.id },
-      { type: "jack_stud", x0In16: opening.positionIn16 + opening.roughWidthIn16, x1In16: jackRightX1, y0In16: studBottomIn16, y1In16: jackTop, openingId: opening.id },
+      { type: "jack_stud", x0In16: jackLeftX0, x1In16: opening.positionIn16, y0In16: studBottomIn16, y1In16: headerBottom, openingId: opening.id },
+      { type: "jack_stud", x0In16: opening.positionIn16 + opening.roughWidthIn16, x1In16: jackRightX1, y0In16: studBottomIn16, y1In16: headerBottom, openingId: opening.id },
     );
 
     if (emitHeader) {

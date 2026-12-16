@@ -1,5 +1,6 @@
 import { DimensionLine } from "./DimensionLine.js";
 import { FramingMemberRect } from "./FramingMemberRect.js";
+import { JointMarkers } from "./JointMarkers.js";
 import { MEMBER_COLORS, MEMBER_LABELS } from "./memberStyles.js";
 import { OpeningOutline } from "./OpeningOutline.js";
 import { ZoomPanControls } from "./ZoomPanControls.js";
@@ -10,7 +11,7 @@ import type { FramingMemberJson, MemberType, Opening, Wall } from "../../api/typ
 const PAD = 12;
 
 export function WallDiagram({ wall, openings, members }: { wall: Wall; openings: Opening[]; members: FramingMemberJson[] }) {
-  const { unitDisplay } = usePreferences();
+  const { unitDisplay, showJointMarkers } = usePreferences();
   const memberTypesPresent = Array.from(new Set(members.map((m) => m.type))) as MemberType[];
 
   return (
@@ -32,6 +33,7 @@ export function WallDiagram({ wall, openings, members }: { wall: Wall; openings:
           {openings.map((opening) => (
             <OpeningOutline key={opening.id} opening={opening} wallHeightIn={wall.heightIn} />
           ))}
+          {showJointMarkers && <JointMarkers members={members} studSize={wall.studSize} wallHeightIn={wall.heightIn} />}
           <DimensionLine x1={0} y1={wall.heightIn + PAD / 2} x2={wall.lengthIn} y2={wall.heightIn + PAD / 2} label={formatInchesDisplay(wall.lengthIn, unitDisplay)} />
           <DimensionLine x1={-PAD / 2} y1={wall.heightIn} x2={-PAD / 2} y2={0} label={formatInchesDisplay(wall.heightIn, unitDisplay)} />
         </svg>

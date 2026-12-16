@@ -33,7 +33,7 @@ const VERTICAL_STUD_TYPES: MemberType[] = ["common_stud", "king_stud", "jack_stu
 const PLATE_AND_SILL_TYPES: MemberType[] = ["bottom_plate", "top_plate", "sill_plate"];
 
 /** 2x4 -> 2 nails/joint, 2x6 -> 3, 2x8/2x10/2x12 headers extend the 2x6 convention upward. */
-function nailsPerJointForSize(sizeLabel: string): number {
+export function nailsPerJointForSize(sizeLabel: string): number {
   if (sizeLabel.startsWith("2x4")) return 2;
   return 3;
 }

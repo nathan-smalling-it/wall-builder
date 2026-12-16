@@ -6,6 +6,7 @@ export { computeWallLayout } from "./computeWallLayout.js";
 export { studHeightIn16, topPlateThicknessIn16 } from "./validate.js";
 export {
   computeMaterialsList,
+  nailsPerJointForSize,
   type MaterialsList,
   type CutListLine,
   type NailCountLine,

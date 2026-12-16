@@ -7,6 +7,7 @@ import { WallEditorPage } from "./pages/WallEditorPage.js";
 import { ThemeToggle } from "./components/ThemeToggle.js";
 import { UnitToggle } from "./components/UnitToggle.js";
 import { MeasurementsToggle } from "./components/MeasurementsToggle.js";
+import { JointMarkersToggle } from "./components/JointMarkersToggle.js";
 import type { ReactNode } from "react";
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -28,6 +29,7 @@ function SiteHeader() {
       <ThemeToggle />
       <UnitToggle />
       <MeasurementsToggle />
+      <JointMarkersToggle />
     </div>
   );
 }

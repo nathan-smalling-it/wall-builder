@@ -9,12 +9,14 @@ interface StoredPreferences {
   theme: Theme;
   unitDisplay: UnitDisplayMode;
   showAllMeasurements: boolean;
+  showJointMarkers: boolean;
 }
 
 const DEFAULTS: StoredPreferences = {
   theme: "light",
   unitDisplay: "inches",
   showAllMeasurements: false,
+  showJointMarkers: false,
 };
 
 function loadStored(): StoredPreferences {
@@ -33,6 +35,7 @@ interface PreferencesState extends StoredPreferences {
   setTheme: (theme: Theme) => void;
   setUnitDisplay: (mode: UnitDisplayMode) => void;
   setShowAllMeasurements: (show: boolean) => void;
+  setShowJointMarkers: (show: boolean) => void;
 }
 
 const PreferencesContext = createContext<PreferencesState | null>(null);
@@ -48,8 +51,13 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   const setTheme = useCallback((theme: Theme) => setPrefs((p) => ({ ...p, theme })), []);
   const setUnitDisplay = useCallback((unitDisplay: UnitDisplayMode) => setPrefs((p) => ({ ...p, unitDisplay })), []);
   const setShowAllMeasurements = useCallback((showAllMeasurements: boolean) => setPrefs((p) => ({ ...p, showAllMeasurements })), []);
+  const setShowJointMarkers = useCallback((showJointMarkers: boolean) => setPrefs((p) => ({ ...p, showJointMarkers })), []);
 
-  return <PreferencesContext.Provider value={{ ...prefs, setTheme, setUnitDisplay, setShowAllMeasurements }}>{children}</PreferencesContext.Provider>;
+  return (
+    <PreferencesContext.Provider value={{ ...prefs, setTheme, setUnitDisplay, setShowAllMeasurements, setShowJointMarkers }}>
+      {children}
+    </PreferencesContext.Provider>
+  );
 }
 
 export function usePreferences(): PreferencesState {

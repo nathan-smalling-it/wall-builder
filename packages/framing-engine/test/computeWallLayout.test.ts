@@ -239,7 +239,7 @@ describe("computeWallLayout — no structural header", () => {
     expect(header6.y1In16 - header6.y0In16).toBe(toSixteenths(5.5));
   });
 
-  it("skips the header entirely when the opening is already flush with the top plate", () => {
+  it("skips the header entirely only when the opening is already flush with the top plate (zero gap)", () => {
     // Wall height 96", double top plate (3" thick) -> studTop at 93" (1.5" bottom plate + 91.5" stud height).
     // A door rough height of 91.5" leaves zero room above for any header, flat or otherwise.
     const layout = computeWallLayout(wall({ heightIn16: toSixteenths(96) }), [
@@ -248,7 +248,37 @@ describe("computeWallLayout — no structural header", () => {
     expect(countByType(layout.members, "header")).toBe(0);
     expect(countByType(layout.members, "cripple_stud_above")).toBe(0);
     const jacks = layout.members.filter((m) => m.type === "jack_stud");
-    expect(jacks.every((j) => j.y1In16 === layout.members.find((m) => m.type === "top_plate")!.y0In16)).toBe(true);
+    const topPlateY0 = layout.members.find((m) => m.type === "top_plate")!.y0In16;
+    expect(jacks.every((j) => j.y1In16 === topPlateY0)).toBe(true);
+  });
+
+  it("shrinks (clamps) the flat header to fit a gap narrower than the stud's nominal width, instead of skipping it and extending the jack stud", () => {
+    // Wall height 96", double top plate -> studTop at 93". A door rough height of 89.5" leaves only
+    // a 2" gap above the opening — less than a 2x4's 3.5" nominal width, but not zero.
+    const layout = computeWallLayout(wall({ heightIn16: toSixteenths(96) }), [
+      door({ hasStructuralHeader: false, roughHeightIn16: toSixteenths(89.5) }),
+    ]);
+    const headers = layout.members.filter((m) => m.type === "header");
+    expect(headers).toHaveLength(1);
+    const header = headers[0]!;
+    expect(header.y1In16 - header.y0In16).toBe(toSixteenths(2)); // clamped to the available gap, not the full 3.5" nominal width
+    expect(countByType(layout.members, "cripple_stud_above")).toBe(0); // no room left above the (now full-height) header
+
+    const topPlateY0 = layout.members.find((m) => m.type === "top_plate")!.y0In16;
+    const jacks = layout.members.filter((m) => m.type === "jack_stud");
+    // Jacks must stop at the top of the rough opening (where the header starts), never extend to the top plate.
+    expect(jacks.every((j) => j.y1In16 === header.y0In16)).toBe(true);
+    expect(jacks.every((j) => j.y1In16 < topPlateY0)).toBe(true);
+  });
+
+  it("never lets a jack/trimmer stud extend past the top of the rough opening, with or without a structural header", () => {
+    const structuralLayout = computeWallLayout(wall(), [door()]);
+    const nonStructuralLayout = computeWallLayout(wall(), [door({ hasStructuralHeader: false })]);
+    for (const layout of [structuralLayout, nonStructuralLayout]) {
+      const header = layout.members.find((m) => m.type === "header")!;
+      const jacks = layout.members.filter((m) => m.type === "jack_stud");
+      expect(jacks.every((j) => j.y1In16 === header.y0In16)).toBe(true);
+    }
   });
 
   it("never emits an engineered_header_required warning for a non-structural opening", () => {

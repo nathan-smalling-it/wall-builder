@@ -224,7 +224,17 @@ button.toggle-button {
 
 .member-measurement,
 .dimension-label {
-  fill: var(--color-text);
+  fill: #1a1a1a;
+  stroke: #fff;
+  stroke-width: 0.35px;
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+}
+
+.joint-marker {
+  fill: #000;
+  stroke: #fff;
+  stroke-width: 0.25px;
 }
 
 .materials-list {
